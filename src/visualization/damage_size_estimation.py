@@ -19,48 +19,16 @@ from utils import load_damage_types, load_dmg_size_result
 ### Prepare Axis
 def data_to_axis(data):
 
-    x_zero = [
-        rec['actual_value']
-        for brdg_no, rec in data.items()
-        if rec['estimation_category'] == '0'
-    ]
-
-    x_q3 = [
-        rec['actual_value']
-        for brdg_no, rec in data.items()
-        if rec['estimation_category'] == '1'
-    ]
-
-    x_reg = [
-        rec['actual_value']
-        for brdg_no, rec in data.items()
-        if rec['estimation_category'] == '2'
-    ]
-
-    y_zero = [
-        rec['estimated_value']
-        for brdg_no, rec in data.items()
-        if rec['estimation_category'] == '0'
-    ]
-
-    y_q3 = [
-        rec['estimated_value']
-        for brdg_no, rec in data.items()
-        if rec['estimation_category'] == '1'
-    ]
-
-    y_reg = [
-        rec['estimated_value']
-        for brdg_no, rec in data.items()
-        if rec['estimation_category'] == '2'
-    ]
-
+    x_zero = [rec['actual_value'] for brdg_no, rec in data.items() if rec['estimation_category'] == '0']
+    x_q3 = [rec['actual_value'] for brdg_no, rec in data.items() if rec['estimation_category'] == '1']
+    x_reg = [rec['actual_value'] for brdg_no, rec in data.items() if rec['estimation_category'] == '2']
+    y_zero = [rec['estimated_value'] for brdg_no, rec in data.items() if rec['estimation_category'] == '0']
+    y_q3 = [rec['estimated_value'] for brdg_no, rec in data.items() if rec['estimation_category'] == '1']
+    y_reg = [rec['estimated_value'] for brdg_no, rec in data.items() if rec['estimation_category'] == '2']
     return x_zero, x_q3, x_reg, y_zero, y_q3, y_reg
 
-
 ### Scatter Plot
-def make_scatter_plot(data, log_scale=False, output_filename=None):
-
+def make_scatter_plot(data, log_scale=False, legend=False, output_filename=None):
     x_zero, x_q3, x_reg, y_zero, y_q3, y_reg = data_to_axis(data)
 
     ### Avoid log(0)
@@ -131,15 +99,17 @@ def make_scatter_plot(data, log_scale=False, output_filename=None):
     plt.ylim(ymin, ymax)
 
     ### Labels
-    plt.xlabel('Actual Value', fontsize=18)
-    plt.ylabel('Estimated Value', fontsize=18)
+    plt.xlabel('Actual Value', fontsize=fontsize)
+    plt.ylabel('Estimated Value', fontsize=fontsize)
 
-    plt.tick_params(axis='both', labelsize=14)
+    plt.xticks(fontsize=fontsize * 0.7)
+    plt.yticks(fontsize=fontsize * 0.7)
 
-    plt.legend(
-        loc='center right',
-        fontsize=14
-    )
+    if legend:
+        plt.legend(
+            loc='center right',
+            fontsize=fontsize
+        )
 
     ### Save figure
     if output_filename:
@@ -150,13 +120,15 @@ def make_scatter_plot(data, log_scale=False, output_filename=None):
         FPATH = FDIR / output_filename
 
         plt.savefig(FPATH, bbox_inches='tight', dpi=600)
+        plt.tight_layout()
 
     plt.close()
 
 
 ### Main
 if __name__ == '__main__':
-
+    fontsize = 28
+    legend = False
     log_scale = True
 
     dmg_sizes = load_damage_types()
@@ -166,6 +138,6 @@ if __name__ == '__main__':
         FNAME_figure = (f'figure_damage_size_estimation_{dmg_size}.png')
 
         data = load_dmg_size_result(FNAME_result)
-        make_scatter_plot(data=data, log_scale=log_scale, output_filename=FNAME_figure)
+        make_scatter_plot(data=data, log_scale=log_scale, legend=legend, output_filename=FNAME_figure)
 
         print(f'Figure saved: {FNAME_figure}')
