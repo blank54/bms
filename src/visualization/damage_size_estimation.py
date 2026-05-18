@@ -7,9 +7,11 @@ sys.path.append(str(ROOT))
 
 ### Configuration
 import json
+import math
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from matplotlib.ticker import LogLocator
 from collections import Counter
 
 ### Customized
@@ -18,7 +20,6 @@ from utils import load_damage_types, load_dmg_size_result
 
 ### Prepare Axis
 def data_to_axis(data):
-
     x_zero = [rec['actual_value'] for brdg_no, rec in data.items() if rec['estimation_category'] == '0']
     x_q3 = [rec['actual_value'] for brdg_no, rec in data.items() if rec['estimation_category'] == '1']
     x_reg = [rec['actual_value'] for brdg_no, rec in data.items() if rec['estimation_category'] == '2']
@@ -26,6 +27,48 @@ def data_to_axis(data):
     y_q3 = [rec['estimated_value'] for brdg_no, rec in data.items() if rec['estimation_category'] == '1']
     y_reg = [rec['estimated_value'] for brdg_no, rec in data.items() if rec['estimation_category'] == '2']
     return x_zero, x_q3, x_reg, y_zero, y_q3, y_reg
+
+### Plot Axis Setting
+def set_log_axis_limit(ax, all_x, all_y):
+    # margin ratio
+    margin_lower = 0.9
+    margin_upper = 1.1
+
+    # Axis range
+    x_min = min(all_x)
+    x_max = max(all_x)
+
+    y_min = min(all_y)
+    y_max = max(all_y)
+
+    x_exp_min = math.floor(math.log10(x_min))
+    y_exp_min = math.floor(math.log10(y_min))
+
+    axis_x_min = 10 ** x_exp_min * margin_lower
+    axis_x_max = x_max * margin_upper
+
+    axis_y_min = 10 ** y_exp_min * margin_lower
+    axis_y_max = y_max * margin_upper
+
+    # axis limit
+    ax.set_xlim(axis_x_min, axis_x_max)
+    ax.set_ylim(axis_y_min, axis_y_max)
+
+    # major tick
+    ax.xaxis.set_major_locator(LogLocator(base=10))
+    ax.yaxis.set_major_locator(LogLocator(base=10))
+
+    # minor tick
+    ax.xaxis.set_minor_locator(LogLocator(base=10, subs=(2, 5)))
+    ax.yaxis.set_minor_locator(LogLocator(base=10, subs=(2, 5)))
+
+    # major tick
+    ax.xaxis.set_major_locator(LogLocator(base=10))
+    ax.yaxis.set_major_locator(LogLocator(base=10))
+
+    # minor tick
+    ax.xaxis.set_minor_locator(LogLocator(base=10, subs=(2, 5)))
+    ax.yaxis.set_minor_locator(LogLocator(base=10, subs=(2, 5)))
 
 ### Scatter Plot
 def make_scatter_plot(data, log_scale=False, legend=False, output_filename=None):
@@ -76,18 +119,18 @@ def make_scatter_plot(data, log_scale=False, legend=False, output_filename=None)
     all_x = x_zero + x_q3 + x_reg
     all_y = y_zero + y_q3 + y_reg
 
-    xmin = min(all_x) * 0.9
-    xmax = max(all_x) * 1.1
+    ax = plt.gca()
+    set_log_axis_limit(ax, all_x, all_y)
 
-    ymin = min(all_y) * 0.9
-    ymax = max(all_y) * 1.1
+    x_min, x_max = ax.get_xlim()
+    y_min, y_max = ax.get_ylim()
 
-    min_val = min(min(all_x), min(all_y))
-    max_val = max(max(all_x), max(all_y))
+    diag_min = max(x_min, y_min)
+    diag_max = min(x_max, y_max)
 
     plt.plot(
-        [min_val, max_val],
-        [min_val, max_val],
+        [diag_min, diag_max],
+        [diag_min, diag_max],
         color='lightgray',
         linestyle='--',
         linewidth=2,
@@ -95,11 +138,7 @@ def make_scatter_plot(data, log_scale=False, legend=False, output_filename=None)
         label='y = x'
     )
 
-    plt.xlim(xmin, xmax)
-    plt.ylim(ymin, ymax)
-
     ### Font size modification
-    fontsize = fontsize_main, fontsize_tick, fontsize_legend
     plt.xlabel('Actual Cost', fontsize=fontsize_main)
     plt.ylabel('Estimated Cost', fontsize=fontsize_main)
 

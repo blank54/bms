@@ -18,7 +18,7 @@ def load_total_cost(FNAME):
     df = pd.read_excel(FPATH)
     return df
 
-def make_scatter_plot(df, log_scale=False, legend=False, fontsize=fontsize, output_filename=None):
+def make_scatter_plot(df, log_scale=False, legend=False, fontsize=None, output_filename=None):
     x = df['actual'].tolist()
     y_practice = df['practice'].tolist()
     y_direct = df['direct'].tolist()
@@ -105,8 +105,7 @@ def make_scatter_plot(df, log_scale=False, legend=False, fontsize=fontsize, outp
     plt.xlabel('Actual Cost', fontsize=fontsize_main)
     plt.ylabel('Estimated Cost', fontsize=fontsize_main)
 
-    plt.xticks(fontsize=fontsize_tick)
-    plt.yticks(fontsize=fontsize_tick)
+    plt.tick_params(axis='both', labelsize=fontsize_tick)
 
     if legend:
         plt.legend(loc='center right', fontsize=fontsize_legend)
@@ -120,7 +119,7 @@ def make_scatter_plot(df, log_scale=False, legend=False, fontsize=fontsize, outp
     plt.close()
 
 
-def make_boxplot_actual_zero(df, output_filename=None):
+def make_boxplot_actual_zero(df, fontsize=None, output_filename=None):
     zero_df = df[df['actual'] == 0]
     if zero_df.empty:
         print('No records with actual == 0; skipping boxplot.')
@@ -141,12 +140,12 @@ def make_boxplot_actual_zero(df, output_filename=None):
         patch.set_facecolor(color)
         patch.set_alpha(0.7)
 
-    plt.ylabel('Estimated Cost (Actual Cost = 0)', fontsize=16)
-    plt.tick_params(axis='both', labelsize=12)
+    plt.ylabel('Estimated Cost (Actual Cost = 0)', fontsize=fontsize_main)
+    plt.tick_params(axis='both', labelsize=fontsize_tick)
 
     # Add legend for boxplot
     handles = [Patch(facecolor=c, label=l, alpha=0.7) for c, l in zip(colors, labels)]
-    plt.legend(handles=handles, loc='upper right', fontsize=12)
+    plt.legend(handles=handles, loc='upper right', fontsize=fontsize_legend)
 
     if output_filename:
         FDIR = ROOT / 'results' / 'figures' / 'total_cost_estimation'
@@ -167,12 +166,12 @@ if __name__ == '__main__':
     fontsize = [fontsize_main, fontsize_tick, fontsize_legend]
 
     log_scale = True
-    legend = False
+    legend = True
     FNAME_fig = 'figure_total_cost_estimation.png'
 
     make_scatter_plot(df, log_scale=log_scale, legend=legend, fontsize=fontsize, output_filename=FNAME_fig)
     print(f'Figure saved: {FNAME_fig}')
 
     FNAME_box = 'figure_total_cost_boxplot_actual0.png'
-    make_boxplot_actual_zero(df, output_filename=FNAME_box)
+    make_boxplot_actual_zero(df, fontsize=fontsize, output_filename=FNAME_box)
     print(f'Boxplot saved: {FNAME_box}')
