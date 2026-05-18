@@ -98,22 +98,21 @@ def make_scatter_plot(data, log_scale=False, legend=False, output_filename=None)
     plt.xlim(xmin, xmax)
     plt.ylim(ymin, ymax)
 
-    ### Labels
-    plt.xlabel('Actual Value', fontsize=fontsize)
-    plt.ylabel('Estimated Value', fontsize=fontsize)
+    ### Font size modification
+    fontsize = fontsize_main, fontsize_tick, fontsize_legend
+    plt.xlabel('Actual Cost', fontsize=fontsize_main)
+    plt.ylabel('Estimated Cost', fontsize=fontsize_main)
 
-    plt.xticks(fontsize=fontsize * 0.7)
-    plt.yticks(fontsize=fontsize * 0.7)
+    plt.xticks(fontsize=fontsize_tick)
+    plt.yticks(fontsize=fontsize_tick)
+
+    plt.tick_params(axis='both', which='minor', labelsize=fontsize_tick)
 
     if legend:
-        plt.legend(
-            loc='center right',
-            fontsize=fontsize
-        )
+        plt.legend(loc='center right', fontsize=fontsize_legend)
 
     ### Save figure
     if output_filename:
-
         FDIR = ROOT / 'results' / 'figures' / 'damage_size_estimation'
         FDIR.mkdir(parents=True, exist_ok=True)
 
@@ -127,7 +126,11 @@ def make_scatter_plot(data, log_scale=False, legend=False, output_filename=None)
 
 ### Main
 if __name__ == '__main__':
-    fontsize = 28
+    fontsize_main = 28
+    fontsize_tick = 24
+    fontsize_legend = 18
+    fontsize = [fontsize_main, fontsize_tick, fontsize_legend]
+    
     legend = False
     log_scale = True
 

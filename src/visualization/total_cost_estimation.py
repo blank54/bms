@@ -18,7 +18,7 @@ def load_total_cost(FNAME):
     df = pd.read_excel(FPATH)
     return df
 
-def make_scatter_plot(df, log_scale=False, output_filename=None):
+def make_scatter_plot(df, log_scale=False, legend=False, fontsize=fontsize, output_filename=None):
     x = df['actual'].tolist()
     y_practice = df['practice'].tolist()
     y_direct = df['direct'].tolist()
@@ -100,11 +100,16 @@ def make_scatter_plot(df, log_scale=False, output_filename=None):
         plt.xlim(x_min - x_margin, x_max + x_margin)
         plt.ylim(y_min - y_margin, y_max + y_margin)
 
-    plt.xlabel('Actual Cost', fontsize=18)
-    plt.ylabel('Estimated Cost', fontsize=18)
-    plt.tick_params(axis='both', labelsize=14)
+    ### Font size modification
+    fontsize = fontsize_main, fontsize_tick, fontsize_legend
+    plt.xlabel('Actual Cost', fontsize=fontsize_main)
+    plt.ylabel('Estimated Cost', fontsize=fontsize_main)
 
-    plt.legend(loc='center right', fontsize=14)
+    plt.xticks(fontsize=fontsize_tick)
+    plt.yticks(fontsize=fontsize_tick)
+
+    if legend:
+        plt.legend(loc='center right', fontsize=fontsize_legend)
 
     if output_filename:
         FDIR = ROOT / 'results' / 'figures' / 'total_cost_estimation'
@@ -156,10 +161,16 @@ if __name__ == '__main__':
     FNAME = 'total_cost_estimation_results.xlsx'
     df = load_total_cost(FNAME)
 
+    fontsize_main = 28
+    fontsize_tick = 24
+    fontsize_legend = 18
+    fontsize = [fontsize_main, fontsize_tick, fontsize_legend]
+
     log_scale = True
+    legend = False
     FNAME_fig = 'figure_total_cost_estimation.png'
 
-    make_scatter_plot(df, log_scale=log_scale, output_filename=FNAME_fig)
+    make_scatter_plot(df, log_scale=log_scale, legend=legend, fontsize=fontsize, output_filename=FNAME_fig)
     print(f'Figure saved: {FNAME_fig}')
 
     FNAME_box = 'figure_total_cost_boxplot_actual0.png'
